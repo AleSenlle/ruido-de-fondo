@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruido de Fondo</title>
+<meta name="claude:search" content="Blog de periodismo gonzo de un personaje de rol cyberpunk, alojado en un Garden Patch ficticio. Se leen transmisiones en primera persona, rumores y un archivo por sesión. Estética de página web de fines de los 90: fondo estrellado negro, columna blanca en Times, links amarillos, banners chillones, marquesina y contador de visitas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#05040a;--red:#e3201b;--yel:#ffe600;--lime:#7dff3a;--cy:#22e0ff;--mag:#ff2bd6;--paper:#fffdf6;--ink:#111;--gr:#1f8a3a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sky);color:#eee;font:16px/1.5 "Times New Roman",Times,serif;overflow-x:clip;
+ background-image:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 73% 9%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 41% 63%,#cfe 50%,transparent 51%),radial-gradient(1px 1px at 88% 47%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 26% 84%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 59% 31%,#fdd 50%,transparent 51%),radial-gradient(1px 1px at 5% 55%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 95% 78%,#fff 50%,transparent 51%);
+ background-size:420px 420px}
+a{color:var(--yel)}a:hover{color:var(--mag)}
+a:focus-visible,button:focus-visible{outline:3px dashed var(--lime);outline-offset:2px}
+
+/* Garden chrome */
+.gbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:6px max(16px,2vw);background:linear-gradient(#3fc25e,#1f8a3a);border-bottom:3px ridge #9f9;font:13px Verdana,Arial,sans-serif;color:#fff}
+.glogo{font:22px "Bungee",Impact,sans-serif;color:#fff;text-shadow:2px 2px 0 #0b4d1c;text-decoration:none}
+.glogo small{font:11px Verdana,sans-serif;display:block;color:#d7ffd9;text-shadow:none;margin-top:-4px}
+.gbar form{display:flex;gap:4px;flex:1 1 220px;max-width:420px}
+.gbar input{flex:1;font:16px Verdana,sans-serif;padding:4px 6px;border:2px inset #ccc;background:#fff;color:#000;min-height:34px}
+.bev{font:bold 13px Verdana,Arial,sans-serif;background:#d6d3ce;color:#000;border:3px outset #fff;padding:6px 10px;cursor:pointer;min-height:34px}
+.bev:active{border-style:inset}
+.gbar .gl{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap}
+.gbar .gl a{color:#fff}
+
+.ad{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:10px auto;max-width:728px;min-height:90px;padding:10px 16px;background:repeating-linear-gradient(45deg,#ff0 0 14px,#fc0 14px 28px);border:4px double #000;color:#000;text-align:center;font:bold 15px Arial,sans-serif}
+.ad b{font:28px "Bungee",Impact,sans-serif;color:var(--red);text-shadow:2px 2px 0 #000}
+.ad .tag{font:11px Verdana,sans-serif;position:relative;align-self:flex-start;background:#000;color:#ff0;padding:1px 5px}
+
+/* banner */
+.hero{position:relative;border-block:4px ridge var(--red);overflow:hidden;min-height:clamp(240px,38vw,400px);display:grid;align-items:end}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .t{position:relative;padding:20px max(16px,4vw)}
+.logo{font:clamp(40px,8vw,92px)/.95 "Bungee Shade","Bungee",Impact,sans-serif;color:var(--yel);margin:0;text-shadow:4px 4px 0 var(--red)}
+.sub{font:clamp(22px,3.2vw,32px)/1.1 "VT323",monospace;color:var(--lime);margin:.3em 0 0;background:#000c;display:inline-block;padding:2px 8px}
+
+.tick{background:#000;border-bottom:2px solid var(--yel);overflow:hidden;white-space:nowrap;font:22px "VT323",monospace;color:var(--yel)}
+.tick span{display:inline-block;padding:4px 0 4px 100%;animation:mq 38s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+
+/* layout */
+.wrap{display:grid;grid-template-columns:190px minmax(0,1fr) 250px;gap:14px;max-width:1240px;margin:14px auto;padding-inline:max(16px,1.5vw)}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr) 250px}.nav{grid-column:1/-1}}
+@media(max-width:700px){.wrap{grid-template-columns:minmax(0,1fr)}}
+
+.nav{display:flex;flex-direction:column;gap:10px}
+@media(max-width:980px){.nav{flex-direction:row;flex-wrap:wrap}.nav .box{flex:1 1 200px}}
+.btn{display:block;font:15px "Bungee",Impact,sans-serif;text-decoration:none;color:#000;background:linear-gradient(#fff36b,#ffb800);border:3px outset #ffe;padding:10px 10px;min-height:44px}
+.btn:hover{color:var(--red)}
+.btn::before{content:"» "}
+
+.box{background:#000;border:2px solid var(--cy);padding:10px}
+.box h3{margin:-10px -10px 10px;padding:4px 10px;font:16px "Bungee",Impact,sans-serif;background:var(--cy);color:#000}
+.box.r{border-color:var(--red)}.box.r h3{background:var(--red);color:#fff}
+.box.g{border-color:var(--lime)}.box.g h3{background:var(--lime)}
+.box.m{border-color:var(--mag)}.box.m h3{background:var(--mag);color:#fff}
+
+.mini{background:linear-gradient(#22004a,#000);border:3px outset #a7f;text-align:center;padding:12px;color:#fff;font:bold 14px Arial,sans-serif}
+.mini b{display:block;font:22px "Bungee",Impact,sans-serif;color:var(--cy)}
+.mini.o{background:linear-gradient(#ff5a00,#b10000);border-color:#fc8}
+.mini.o b{color:#ff0}
+
+/* posts */
+main{background:var(--paper);color:var(--ink);border:3px solid #000;box-shadow:6px 6px 0 var(--red);padding:18px clamp(14px,3vw,30px)}
+.post{padding-bottom:22px;margin-bottom:22px;border-bottom:3px double #999}
+.post:last-child{border:0;margin:0}
+.meta{font:14px "Courier New",monospace;color:#555}
+.new{background:var(--red);color:#fff;font:bold 12px Arial,sans-serif;padding:1px 5px;margin-left:6px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.post h2{font:bold clamp(26px,3.6vw,38px)/1.08 "Times New Roman",serif;margin:.2em 0 .4em;color:#b00000}
+.post h2 a{color:inherit}
+.post p{max-width:68ch;margin:.7em 0}
+.post .lead::first-letter{float:left;font:64px/.8 "Bungee",Impact,sans-serif;color:var(--red);margin:6px 8px 0 0}
+.post blockquote{margin:1em 0;padding:8px 14px;background:#ffffd0;border-left:6px solid var(--yel);font-style:italic}
+.tags a{font:13px Verdana,sans-serif;color:#0033cc;margin-right:8px}
+
+/* right col */
+.side{display:flex;flex-direction:column;gap:12px}
+.av{display:flex;gap:10px;align-items:center}
+.av svg{width:72px;height:72px;flex:none;border:2px solid var(--red);background:#1a1a1a}
+.av p{margin:0;font-size:15px}
+.box ul{margin:0;padding-left:18px}
+.box li{margin:4px 0}
+.small{font:13px Verdana,sans-serif;color:#bbb}
+.count{display:flex;justify-content:center;gap:2px;margin:6px 0}
+.count span{font:26px "VT323",monospace;background:#000;color:var(--lime);border:1px solid #3a3;padding:0 5px}
+.gb p{margin:0 0 8px;font-size:15px}.gb b{color:var(--yel)}
+
+footer{max-width:1240px;margin:20px auto 30px;padding-inline:max(16px,1.5vw);text-align:center;font:13px Verdana,sans-serif;color:#aaa}
+.ring{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;border:2px groove #888;padding:10px;margin-bottom:12px;background:#111}
+.ring strong{color:var(--cy);font-family:"Bungee",Impact,sans-serif;font-weight:400}
+.uc{display:inline-block;background:repeating-linear-gradient(-45deg,#ff0 0 10px,#000 10px 20px);padding:4px}
+.uc span{display:block;background:#ff0;color:#000;font:bold 13px Arial,sans-serif;padding:3px 8px}
+@media(prefers-reduced-motion:reduce){.tick span{animation:none;padding-left:16px}.new{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="gbar">
+ <a class="glogo" href="#top" id="top">GARDEN<small>by Ziggurat · tu parcela en la reserva de datos</small></a>
+ <form id="ask"><input id="q" type="search" placeholder="Preguntale a Alex..." aria-label="Buscar en Garden"><button class="bev" type="submit">Buscar</button></form>
+ <div class="gl"><a href="#top">Mi Garden</a><a href="#top">Crear tu Patch ¡GRATIS!</a><a href="#top">Ayuda</a></div>
+</div>
+
+<div class="ad"><span class="tag">ANUNCIO</span><b>BabelChat</b><span>Hablá con TODO Night City.<br>Sin cortes. Sin preguntas. Con publicidad.</span><button class="bev" type="button">¡BAJALO YA!</button></div>
+
+<header class="hero">
+ <svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+   <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05040a"/><stop offset="1" stop-color="#5a0a0a"/></linearGradient>
+   <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3201b" stop-opacity="0"/><stop offset="1" stop-color="#e3201b" stop-opacity=".35"/></linearGradient>
+   <pattern id="win" width="14" height="18" patternUnits="userSpaceOnUse"><rect width="14" height="18" fill="#120d14"/><rect x="3" y="4" width="5" height="7" fill="#ffe600" opacity=".55"/></pattern>
+   <pattern id="win2" width="18" height="22" patternUnits="userSpaceOnUse"><rect width="18" height="22" fill="#0a080d"/><rect x="4" y="5" width="6" height="8" fill="#22e0ff" opacity=".35"/></pattern>
+  </defs>
+  <rect width="1200" height="400" fill="url(#sk)"/>
+  <circle cx="930" cy="110" r="70" fill="#ffe9c9" opacity=".9"/>
+  <circle cx="955" cy="95" r="70" fill="#05040a" opacity=".55"/>
+  <g fill="#2a0f16" opacity=".8">
+   <rect x="20" y="170" width="90" height="230"/><rect x="130" y="120" width="70" height="280"/><rect x="420" y="90" width="110" height="310"/><rect x="690" y="140" width="80" height="260"/><rect x="1040" y="160" width="120" height="240"/>
+  </g>
+  <g>
+   <rect x="60" y="220" width="120" height="180" fill="url(#win2)"/>
+   <rect x="220" y="150" width="140" height="250" fill="url(#win)"/>
+   <polygon points="220,150 290,110 360,150" fill="#120d14"/>
+   <rect x="380" y="240" width="90" height="160" fill="url(#win2)"/>
+   <rect x="540" y="60" width="130" height="340" fill="url(#win)"/>
+   <rect x="598" y="20" width="14" height="40" fill="#120d14"/><circle cx="605" cy="18" r="5" fill="#e3201b"/>
+   <rect x="700" y="210" width="110" height="190" fill="url(#win2)"/>
+   <rect x="830" y="180" width="150" height="220" fill="url(#win)"/>
+  </g>
+  <g transform="translate(820 205) rotate(-4)">
+   <rect width="150" height="44" fill="#000" stroke="#ff2bd6" stroke-width="3"/>
+   <text x="75" y="30" text-anchor="middle" font-family="VT323,monospace" font-size="26" fill="#ff2bd6">KIBBLE 24HS</text>
+  </g>
+  <rect y="300" width="1200" height="100" fill="url(#fog)"/>
+  <g transform="translate(1000 140)">
+   <path d="M60 0C20 0 0 40 2 90L-30 260H170L128 90C130 40 100 0 60 0Z" fill="#e3201b"/>
+   <path d="M60 22C34 22 22 52 24 90L28 150H92L96 90C98 52 86 22 60 22Z" fill="#000"/>
+   <ellipse cx="60" cy="100" rx="30" ry="40" fill="#e3201b"/>
+   <path d="M40 92Q48 84 56 94Q48 98 40 92ZM80 92Q72 84 64 94Q72 98 80 92Z" fill="#000"/>
+   <path d="M60 0C30 4 12 40 14 90L-30 260H-10L30 100C30 50 40 20 60 0Z" fill="#7a0d0b"/>
+  </g>
+ </svg>
+ <div class="t">
+  <h1 class="logo">RUIDO DE FONDO</h1>
+  <p class="sub">periodismo gonzo desde Night City Sur · por Nixon</p>
+ </div>
+</header>
+
+<div class="tick" aria-label="Últimos rumores"><span id="tk"></span></div>
+
+<div class="wrap">
+ <nav class="nav" aria-label="Secciones">
+  <a class="btn" href="#posts">Transmisiones</a>
+  <a class="btn" href="#rumores">Radio Pasillo</a>
+  <a class="btn" href="#archivo">Archivo</a>
+  <a class="btn" href="#autor">Quién carajo es Nixon</a>
+  <a class="btn" href="#libro">Libro de visitas</a>
+  <div class="mini"><span>¿Tenés un dato?</span><b>CANAL SEGURO</b><span>Usá un desechable. Siempre.</span></div>
+  <div class="mini o"><span>ANUNCIO</span><b>DANZA CEREBRAL</b><span>Viví la vida de otro por 5 eb.</span></div>
+ </nav>
+
+ <main id="posts"></main>
+
+ <aside class="side">
+  <div class="box r" id="autor">
+   <h3>El que escribe</h3>
+   <div class="av">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 6C18 6 12 24 13 40L6 72H66L59 40C60 24 54 6 36 6Z" fill="#e3201b"/><path d="M36 16C25 16 21 28 22 40L24 58H48L50 40C51 28 47 16 36 16Z" fill="#000"/><ellipse cx="36" cy="44" rx="11" ry="15" fill="#e3201b"/><path d="M28 41Q31 38 34 42Q31 43 28 41ZM44 41Q41 38 38 42Q41 43 44 41Z" fill="#000"/></svg>
+    <p><b>Nixon</b><br>Escribe lo que ve, lo que oye y lo que no le dejan decir. Oído amplificado, dictáfono viejo y ninguna paciencia.</p>
+   </div>
+  </div>
+  <div class="box" id="rumores">
+   <h3>Radio Pasillo</h3>
+   <ul id="rl"></ul>
+   <p class="small">Los rumores son eso: rumores. Si te sirve uno, verificalo vos.</p>
+  </div>
+  <div class="box m" id="archivo">
+   <h3>Archivo</h3>
+   <ul id="al"></ul>
+  </div>
+  <div class="box" id="libro">
+   <h3>Libro de visitas</h3>
+   <div class="gb" id="gb"></div>
+   <p class="small">Comentarios dentro del juego.</p>
+  </div>
+  <div class="box g">
+   <h3>Visitantes</h3>
+   <div class="count" id="vc"></div>
+   <p class="small" style="text-align:center">desde que Ziggurat dejó de borrarnos</p>
+  </div>
+ </aside>
+</div>
+
+<footer>
+ <div class="ring"><button class="bev" type="button">&lt;&lt; Anterior</button><span>Miembro del <strong>Anillo de Cronistas Independientes de NC</strong></span><button class="bev" type="button">Siguiente &gt;&gt;</button></div>
+ <p><span class="uc"><span>EN CONSTRUCCIÓN · COMO TODA LA CIUDAD</span></span></p>
+ <p>Este Patch usa la plantilla gratuita «Noche Clásica» de Garden. Ziggurat inserta anuncios antes, durante y después del contenido y reparte el 10% de lo recaudado con el autor.<br>Se ve mejor a 800×600 y con los implantes al día.</p>
+</footer>
+
+<script>
+{
+ // ===== Contenido del blog: se agregan transmisiones al principio de esta lista =====
+ const posts = [
+  {
+   id: "transmision-0",
+   n: 0,
+   fecha: "Antes de la primera sesión",
+   titulo: "Transmisión #0: Me llamo Nixon y no vine a pedir perdón",
+   nuevo: true,
+   cuerpo: [
+    "Son las tres y pico de la mañana y el tipo del puesto de kibble de abajo está gritándole a una máquina expendedora como si le debiera plata. Yo tengo el dictáfono prendido. Siempre lo tengo prendido. La máquina no contesta, pero algún día alguien va a contestar algo que no tendría que haber dicho, y yo voy a estar ahí, con la cinta corriendo y el oído abierto.",
+    "Esto es Ruido de Fondo. Esta parcela de Garden me la regaló Ziggurat, que es como que un tiburón te regale una pecera. Ellos ponen los anuncios. Yo pongo lo demás: lo que veo, lo que escucho a tres paredes de distancia y lo que los que mandan en Night City Sur preferirían que se quede en el barro.",
+    "No voy a fingir que soy objetivo. No existe la objetividad en una ciudad que todavía huele a humo de una guerra que nadie ganó. Si me pegan un tiro mientras escribo una nota, ese tiro va a estar en la nota. Si una fuente me miente, voy a escribir cómo le temblaba el párpado. El periodista está adentro de la historia o no está en ningún lado.",
+    "Las reglas de la casa son tres. Uno: nunca quemo a una fuente. Hay una colega en un medio de los que se dicen serios que me pasa datos cuando puede; no la van a encontrar acá, ni por el nombre ni por las comas. Dos: si publico algo, es porque lo vi, lo grabé o lo puedo probar. Si es solo un rumor, va a Radio Pasillo con su etiqueta bien puesta. Tres: si alguien quiere que me calle, que se ponga en la fila.",
+    "Mañana arranca lo que sea que arranque. Tengo una pistola que espero no usar, una campera que vio días mejores y la sospecha de que esta ciudad tiene más historias que balas. Prendan el volumen."
+   ],
+   cita: "Si no te pueden desacreditar ni callar, y vos no aceptás tratos ni salís corriendo, entonces podés cambiar algo. Eso me lo enseñó alguien que todavía tiene trabajo.",
+   tags: ["presentación", "night city sur", "reglas de la casa"]
+  }
+ ];
+
+ const rumores = [
+  { txt: "El oído está prendido. Todavía no llegó nada que valga la pena repetir.", tipo: "" }
+ ];
+
+ const libro = [
+  { de: "anon_4421", txt: "¿Y las pruebas, genio?" },
+  { de: "pirañita_99", txt: "jajaja otro reportero. dale, te doy dos semanas" },
+  { de: "Ziggurat_Bot", txt: "¡Felicitaciones por tu nuevo Patch! Activá la plantilla Premium por solo 49,99 eb." }
+ ];
+
+ const visitas = 317;
+ // ===================================================================
+
+ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+ const $ = id => document.getElementById(id);
+
+ $("posts").innerHTML = posts.map(p => `
+  <article class="post" id="${esc(p.id)}">
+   <div class="meta">TRANSMISIÓN #${esc(p.n)} · ${esc(p.fecha)}${p.nuevo ? '<span class="new">¡NUEVO!</span>' : ''}</div>
+   <h2><a href="#${esc(p.id)}">${esc(p.titulo)}</a></h2>
+   ${p.cuerpo.map((t, i) => `<p${i === 0 ? ' class="lead"' : ''}>${esc(t)}</p>`).join('')}
+   ${p.cita ? `<blockquote>${esc(p.cita)}</blockquote>` : ''}
+   <div class="tags">Etiquetas: ${p.tags.map(t => `<a href="#posts">#${esc(t)}</a>`).join('')}</div>
+  </article>`).join('');
+
+ $("al").innerHTML = posts.map(p => `<li><a href="#${esc(p.id)}">#${esc(p.n)} · ${esc(p.titulo.split(":")[1] || p.titulo)}</a></li>`).join('');
+ $("rl").innerHTML = rumores.map(r => `<li>${r.tipo ? `<b>[${esc(r.tipo)}]</b> ` : ''}${esc(r.txt)}</li>`).join('');
+ $("gb").innerHTML = libro.map(g => `<p><b>${esc(g.de)}:</b> ${esc(g.txt)}</p>`).join('');
+ $("vc").innerHTML = String(visitas).padStart(6, "0").split("").map(d => `<span>${d}</span>`).join('');
+ $("tk").textContent = ["+++ NUEVO PATCH: RUIDO DE FONDO +++", ...rumores.map(r => r.txt), "+++ SI TENÉS UN DATO, USÁ UN DESECHABLE +++", "+++ ZIGGURAT: TU VIDA, NUESTRA RESERVA +++"].join("   ·   ");
+
+ $("ask").addEventListener("submit", e => { e.preventDefault(); $("q").value = ""; $("q").placeholder = "Alex está ocupado. Intentá más tarde."; });
+}
+</script>
+</body>
+</html>
